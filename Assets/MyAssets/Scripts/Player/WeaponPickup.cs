@@ -8,6 +8,9 @@ public class WeaponPickup : MonoBehaviour
     [SerializeField] float offset = 0.5f;
     [SerializeField] float animationDelay = 3f;
     [SerializeField] GameObject uiObject;
+    [SerializeField] GameObject tpAudio;
+    [SerializeField] AudioSource sound;
+    [SerializeField] AudioClip pickupSound;
 
     void Start()
     {
@@ -19,7 +22,8 @@ public class WeaponPickup : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         if(!other.CompareTag("Player")) return;
-
+        tpAudio.transform.position = transform.position;
+        sound.PlayOneShot(pickupSound);
         fakeinv.instance.PickUpItem(weapon.weaponInfo);
         uiObject.SetActive(true);
         Destroy(gameObject);
