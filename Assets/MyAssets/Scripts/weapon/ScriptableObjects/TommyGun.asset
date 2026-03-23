@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53fc1ab802dba7a4c8c90f0b34c6b6e6, type: 3}
+  m_Name: TommyGun
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSO
+  weaponType: 2
+  pickedup: 0
+  weaponSprite: {fileID: -1901392329, guid: 74b1d2c05d426784da3f7f6257fbf8ef, type: 3}
+  ammoBarColor:
+    serializedVersion: 2
+    rgba: 4279642199
+  firedelay: 2
+  maxAmmo: 75
+  ammoCount: 75
+  ammoCost: 1
+  projectileDamage: 65
+  projectileType: 0
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 960
+  maxRayDistance: Infinity
+  physicalProjectile: {fileID: 8964067928541008068, guid: 8ffdf913c5794544da19978cf6e6c73f, type: 3}
+  ProjectileVelocity: 10

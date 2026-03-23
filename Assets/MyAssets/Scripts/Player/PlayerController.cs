@@ -1,8 +1,4 @@
 using System;
-using System.Collections;
-using Unity.PlasticSCM.Editor.WebApi;
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -35,6 +31,10 @@ public class PlayerController : MonoBehaviour
 
     Rigidbody rb => GetComponent<Rigidbody>();
 
+    [Header("Weapon item refrence")]
+    [SerializeField] WeaponItem weaponItem;
+    [SerializeField]WeaponAnimationController getWeaponAnimController;
+
     void Start()
     {
         Initialize();
@@ -44,6 +44,7 @@ public class PlayerController : MonoBehaviour
     void LateUpdate()
     {
         UpdateRotation(moveDirection);
+        if(isGround) getWeaponAnimController.SetJumpState(true);
     }
 
     void UpdateRotation(Vector3 rotateDirection)
@@ -65,15 +66,27 @@ public class PlayerController : MonoBehaviour
     {
         Movement();
         Jump();
+        Animations();
+        DetectStairs();
+    }
+
+    public void UpdateWeapon(WeaponItem _weaponItem)
+    {
+        weaponItem = _weaponItem;
+        getWeaponAnimController = weaponItem.weaponGameObject.GetComponent<WeaponAnimationController>();
     }
 
     void Movement()
     {
+        currentSpeed = isSprinting ? walkspeed * runMult : walkspeed;
+        currentSpeed = isMoving ? currentSpeed : 0f;
+
         Vector3 velocity = rb.linearVelocity;
         RaycastHit hit;
         isGround = GroundCheck(out hit);
 
         float slopeAngle = Vector3.Angle(hit.normal, Vector3.up);
+        
 
         if (isGround)
         {
@@ -101,19 +114,24 @@ public class PlayerController : MonoBehaviour
             jumpCount++;
         }
     }
+    void Animations()
+    {
+        getWeaponAnimController.SetJumpState(isGround);
+        getWeaponAnimController.SetJumpDirection(rb.linearVelocity.y);
+    }
 
     void Initialize()
     {
         isSprinting = false;
         rb.mass = playerMass;
-        currentSpeed = walkspeed;
+        currentSpeed = 0;
         isJump = false;
     }
 
     Vector3 CalculateMoveDirection()
     {
-        currentSpeed = isSprinting ? walkspeed * runMult : walkspeed;
-        currentSpeed = isMoving ? currentSpeed : 0f;
+        //currentSpeed = isSprinting ? walkspeed * runMult : walkspeed;
+        //currentSpeed = isMoving ? currentSpeed : 0f;
         Vector3 cameraReltiveMove = TransformToCameraSpace(moveDirection);
 
         Vector3 newDirection = cameraReltiveMove * currentSpeed;
@@ -141,26 +159,32 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    /*void DetectStairs()
+    void DetectStairs()
     {
-        CapsuleCollider capsuleCollider = GetComponent<CapsuleCollider>();
-        float radius = capsuleCollider.radius * 0.9f;
-        float halfHeight = (capsuleCollider.height  * 0.5f) - radius;
+        CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+
+        float radius = capsule.radius * 0.9f;
+        float halfHeight = (capsule.height * 0.5f) - radius;
 
         Vector3 bottom = transform.position - Vector3.up * halfHeight;
         Vector3 top = transform.position + Vector3.up * halfHeight;
 
-        if (Physics.CapsuleCast(point1,point2, radius ,transform.forward, out hit, 2f, groundmask))
-        {
-                float height = hit2.point.y - point2.y;
+        RaycastHit hit;
 
-                if (height > 0 && height <= stepHeight)
-                {
-                    rb.AddForce
-                }
+        // Cast forward at feet level
+        if (Physics.CapsuleCast(bottom, top, radius, transform.forward, out hit, 0.5f, groundmask))
+        {
+            // Now check slightly higher to see if we can step up
+            Vector3 stepCheckOrigin = bottom + Vector3.up * stepHeight;
+
+            if (!Physics.Raycast(stepCheckOrigin, transform.forward, 0.5f, groundmask))
+            {
+                // Step detected → move player up
+                rb.AddForce(transform.up * 0.3f, ForceMode.VelocityChange);
+                rb.AddForce(transform.forward * 0.5f, ForceMode.VelocityChange);
             }
         }
-    }*/
+    }
 
     #region inputs
 

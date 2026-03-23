@@ -12,22 +12,31 @@ public class TextLoading : MonoBehaviour
 
     void OnEnable()
     {
-        StartCoroutine(changetext());
+        StartCoroutine(LoadScene());
     }
 
-    IEnumerator changetext()
+    IEnumerator LoadScene()
     {
-        yield return new WaitForSeconds(delay);
-        textMesh.SetText("Loading .");
-        yield return new WaitForSeconds(delay);
-        textMesh.SetText("Loading . .");
-        yield return new WaitForSeconds(delay);
-        textMesh.SetText("Loading . . .");
-        yield return new WaitForSeconds(delay);
-        textMesh.SetText("Loading");
-        yield return new WaitForSeconds(delay);
-        textMesh.SetText("Loading .");
-        yield return new WaitForSeconds(delay);
-        SceneManager.LoadScene(sceneName);
+        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+        operation.allowSceneActivation = false;
+
+        while (!operation.isDone)
+        {
+            textMesh.SetText("Loading");
+            yield return new WaitForSeconds(delay);
+            textMesh.SetText("Loading .");
+            yield return new WaitForSeconds(delay);
+            textMesh.SetText("Loading . .");
+            yield return new WaitForSeconds(delay);
+            textMesh.SetText("Loading . . .");
+            yield return new WaitForSeconds(delay);
+
+            if (operation.progress >= 0.9f)
+            {
+                operation.allowSceneActivation = true;
+            }
+        }
+
+
     }
 }
